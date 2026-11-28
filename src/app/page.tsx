@@ -1,5 +1,6 @@
 'use client';
 import { AirGate } from '@/components/AirGate';
+import { CpcbCard } from '@/components/CpcbCard';
 import { useApp } from '@/components/AppProvider';
 import { Gauge } from '@/components/Gauge';
 import { Icon } from '@/components/Icon';
@@ -82,6 +83,7 @@ export default function AirTodayPage() {
       {(air) => (
         <>
           <Hero air={air} />
+          <CpcbCard air={air} />
           <div className="grid" style={{ marginTop: 16, alignItems: 'stretch' }}>
             <section className="card c4 wcard" aria-labelledby="hw">
               <h2 id="hw">Weather</h2>
