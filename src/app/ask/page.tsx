@@ -43,7 +43,6 @@ function Chat({ usAqi }: { usAqi: number }) {
             <div key={i} className={`msg ${m.role === 'user' ? 'u' : 'a'}`}>
               <div>{m.text}</div>
               {m.why && <div style={{ marginTop: 8 }}><b>Why:</b> {m.why}</div>}
-              {m.basis && m.basis.length > 0 && <div className="src"><b>Data used:</b> {m.basis.join(' · ')}. {m.mode === 'gemini' ? 'Explained by Gemini from live data.' : 'Rule-based answer from live data.'}</div>}
             </div>
           ))}
           {busy && <div className="msg a" role="status">Thinking…</div>}
@@ -55,8 +54,7 @@ function Chat({ usAqi }: { usAqi: number }) {
           <button className="ctl go" onClick={() => void send(input)} disabled={busy}>Send</button>
         </div>
       </section>
-      <section className="card c4"><h2>Language</h2>
-        <div className="q"><div className="prof"><span className="tpill" aria-pressed="true">English</span><span className="tpill" style={{ opacity: 0.5 }}>हिंदी soon</span><span className="tpill" style={{ opacity: 0.5 }}>मराठी soon</span><span className="tpill" style={{ opacity: 0.5 }}>తెలుగు soon</span></div></div>
+      <section className="card c4"><h2>Right now</h2>
         <div className="myth"><b>Right now in {loc.name}:</b> US AQI {usAqi}, {bandFor(usAqi).name}.</div>
       </section>
     </div>
