@@ -19,6 +19,9 @@ function Calculator({ aqi }: { aqi: number }) {
   const [alt, setAlt] = useState<AltName>('Metro');
   const [km, setKm] = useState(8), [days, setDays] = useState(5), [price, setPrice] = useState(105);
   const s = savings(km * 2 * days, veh, alt, price);
+  const base = ((km * 2 * days) / VEHICLES[veh].kmpl) * VEHICLES[veh].ef; // kg CO₂ per week with your own vehicle
+  const after = Math.max(0, base - s.co2Kg);
+  const periods = [['Week', 1], ['Month', 4.33], ['Year', 52]] as const;
   return (
     <div className="grid" style={{ marginTop: 16 }}>
       <section className="card c5" aria-labelledby="hs"><h2 id="hs">Your regular trip</h2>
@@ -33,6 +36,12 @@ function Calculator({ aqi }: { aqi: number }) {
           <div className="kpi"><b>{round1(s.fuelL)} L</b><span>Fuel saved per week</span></div><div className="kpi"><b>₹{Math.round(s.cost).toLocaleString('en-IN')}</b><span>Fuel cost saved per week</span></div>
           <div className="kpi"><b>{round1(s.co2Kg)} kg</b><span>CO₂ avoided per week</span></div><div className="kpi"><b>{Math.round(s.km)} km</b><span>Own-vehicle km avoided per week</span></div>
         </div>
+        <p style={{ margin: '4px 0 0' }}>CO₂ per week now: <b>{round1(base)} kg</b></p>
+        <div className="bar" role="img" aria-label={`CO₂ per week now ${round1(base)} kilograms`}><i style={{ width: '100%', background: '#ef4444' }} /></div>
+        <p style={{ margin: 0 }}>With {alt.toLowerCase()}: <b>{round1(after)} kg</b></p>
+        <div className="bar" role="img" aria-label={`CO₂ per week with ${alt.toLowerCase()} ${round1(after)} kilograms`}><i style={{ width: `${base ? (after / base) * 100 : 0}%`, background: '#4ade80' }} /></div>
+        <div className="scroll"><table className="tbl"><thead><tr><th>Period</th><th>Fuel</th><th>Fuel cost</th><th>CO₂</th><th>Km avoided</th></tr></thead>
+          <tbody>{periods.map(([n, m]) => <tr key={n}><td>{n}</td><td>{round1(s.fuelL * m)} L</td><td>₹{Math.round(s.cost * m).toLocaleString('en-IN')}</td><td>{round1(s.co2Kg * m)} kg</td><td>{Math.round(s.km * m).toLocaleString('en-IN')} km</td></tr>)}</tbody></table></div>
         <details className="as"><summary>How these estimates are calculated</summary><ul><li>Round trips on {days} days a week, 4.33 weeks a month, 52 weeks a year.</li><li>Fuel economy: scooter 45 km/L, petrol car 14, diesel car 16. Tailpipe CO₂: petrol 2.31 kg and diesel 2.68 kg per litre.</li><li>Metro 0.03 and bus 0.05 kg CO₂ per passenger-km. Carpool splits emissions between 3. Combining errands assumes 35% less distance.</li><li>Savings count fuel only. These are estimates, not measurements.</li></ul></details></section>
     </div>
   );
