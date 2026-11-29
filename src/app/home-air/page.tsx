@@ -19,7 +19,7 @@ function HomeAir({ air }: { air: AirPayload }) {
   const [td, setTd] = useLocalState<Record<string, boolean>>(`aw_td_${today()}`, {});
   const [chk, setChk] = useLocalState<Record<string, boolean>>('aw_chk', {});
   const [room, setRoom] = useState('Bedroom');
-  const { recs, score } = buildIndoor(s, air.now.us_aqi, air.hourly);
+  const { recs, score } = buildIndoor(s, air.now.naqi);
   const rooms = Object.keys(ROOMS), items = ROOMS[room], allDone = items.every((x) => chk[room + x]);
   const roomDone = (r: string) => ROOMS[r].filter((x) => chk[r + x]).length;
   const toggleFlag = (k: 'exhaust' | 'purifier' | 'road' | 'incense') => <button key={k} className="ipill" aria-pressed={s[k]} onClick={() => setS({ ...s, [k]: !s[k] })}>{{ exhaust: 'Kitchen exhaust', purifier: 'Air purifier', road: 'Road-facing windows', incense: 'Incense or coils' }[k]}</button>;
@@ -53,7 +53,7 @@ function HomeAir({ air }: { air: AirPayload }) {
         </section>
         <section className="card c4">
           <h2>Household readiness</h2>
-          <div className="score"><div className="ring" style={{ '--p': score }}><span>{score}</span></div><div className="note" style={{ margin: 0 }}>A simple score from your answers, not a measurement. Outdoor US AQI now: {air.now.us_aqi}.</div></div>
+          <div className="score"><div className="ring" style={{ '--p': score }}><span>{score}</span></div><div className="note" style={{ margin: 0 }}>A simple score from your answers, not a measurement. Current CPCB NAQI: {air.now.naqi ?? 'unavailable'}.</div></div>
           <div className="myth"><b>Within {s.budget}:</b> {BUDGET[s.budget]}</div>
           <div className="myth" style={{ background: 'var(--mint)' }}><b>Myth check:</b> ordinary houseplants do not meaningfully clean indoor air. Ventilation, source control and filtration work far better.</div>
         </section>

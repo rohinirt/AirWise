@@ -33,7 +33,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const ctl = new AbortController();
     setLoading(true);
-    fetch(`/api/air?lat=${loc.lat}&lon=${loc.lon}`, { signal: ctl.signal })
+    fetch((() => { const q = new URLSearchParams({ lat: String(loc.lat), lon: String(loc.lon), city: loc.name }); const alt = loc.region.split(',')[0]?.trim(); if (alt && alt.toLowerCase() !== loc.name.toLowerCase()) q.set('alt', alt); return `/api/air?${q}`; })(), { signal: ctl.signal })
       .then(async (r) => { const j = await r.json(); if (!r.ok) throw new Error(j.error ?? 'Could not load air quality'); return j as AirPayload; })
       .then((d) => { setAir(d); setError(null); })
       .catch((e: unknown) => { if ((e as Error).name !== 'AbortError') setError((e as Error).message); })

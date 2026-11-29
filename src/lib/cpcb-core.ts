@@ -4,7 +4,7 @@
  * NAQI = National Air Quality Index. Breakpoints follow CPCB's published table; values are µg/m³ except CO (mg/m³).
  */
 export type PolKey = 'pm25' | 'pm10' | 'no2' | 'o3' | 'so2' | 'co' | 'nh3';
-export const NAQI_CATEGORIES = ['Good', 'Satisfactory', 'Moderate', 'Poor', 'Very poor', 'Severe'] as const;
+export const NAQI_CATEGORIES = ['Good', 'Satisfactory', 'Moderate', 'Poor', 'Very Poor', 'Severe'] as const;
 export const NAQI_COLORS = ['#22c55e', '#84cc16', '#eab308', '#f97316', '#ef4444', '#9f1239'];
 
 /** Upper concentration edge of each of the six NAQI bands. */

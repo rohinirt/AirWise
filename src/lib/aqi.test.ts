@@ -1,25 +1,24 @@
 import { describe, expect, it } from 'vitest';
-import { bandFor, gaugeFraction, naqiCategory, pm25ToNaqi, pm25ToUsAqi, ratioLevel } from './aqi';
+import { BANDS, bandFor, gaugeFraction, naqiCategory, ratioLevel } from './aqi';
 
-describe('AQI helpers', () => {
-  it('finds the right band at the edges', () => {
+describe('India CPCB NAQI helpers', () => {
+  it('uses the six CPCB categories and boundary values', () => {
     expect(bandFor(50).name).toBe('Good');
-    expect(bandFor(51).name).toBe('Moderate');
-    expect(bandFor(150).short).toBe('Sensitive groups');
-    expect(bandFor(999).name).toBe('Hazardous');
+    expect(bandFor(51).name).toBe('Satisfactory');
+    expect(bandFor(100).name).toBe('Satisfactory');
+    expect(bandFor(101).name).toBe('Moderate');
+    expect(bandFor(200).name).toBe('Moderate');
+    expect(bandFor(201).name).toBe('Poor');
+    expect(bandFor(301).name).toBe('Very Poor');
+    expect(bandFor(401).name).toBe('Severe');
+    expect(naqiCategory(120)).toBe('Moderate');
+    expect(BANDS).toHaveLength(6);
   });
-  it('maps AQI onto the gauge with equal-width bands', () => {
+  it('maps NAQI onto the gauge with equal-width category bands', () => {
     expect(gaugeFraction(0)).toBe(0);
     expect(gaugeFraction(500)).toBe(1);
     expect(gaugeFraction(50)).toBeCloseTo(1 / 6, 9);
     expect(gaugeFraction(-20)).toBe(0);
-  });
-  it('converts PM2.5 to US AQI (2024 breakpoints) and India NAQI', () => {
-    expect(pm25ToUsAqi(9.0)).toBe(50);
-    expect(pm25ToUsAqi(35.4)).toBe(100);
-    expect(pm25ToUsAqi(0)).toBe(0);
-    expect(pm25ToNaqi(30)).toBe(50);
-    expect(naqiCategory(120)).toBe('Moderate');
   });
   it('rates pollutant-to-guideline ratios', () => {
     expect(ratioLevel(0.5)).toBe(1);

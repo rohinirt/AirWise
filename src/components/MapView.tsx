@@ -31,7 +31,7 @@ export default function MapView({ points, center }: { points: MapPoint[]; center
       <Fit points={points} center={center} />
       {points.map((p) => (
         <Marker key={p.id} position={[p.lat, p.lon]} icon={icon(p)}>
-          <Popup><b>{p.name}</b><br />US AQI {p.aqi} · {bandFor(p.aqi).name}<br /><small>{p.note}</small></Popup>
+          <Popup><b>{p.name}</b><br />CPCB NAQI {p.aqi} · {bandFor(p.aqi).name}<br /><small>{p.note}</small></Popup>
         </Marker>
       ))}
     </MapContainer>

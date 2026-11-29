@@ -39,7 +39,7 @@ function Progress({ air }: { air: AirPayload }) {
 
   const days = [6, 5, 4, 3, 2, 1, 0];
   const dn = needed.filter((x) => done[x.id]).length;
-  const hrs = air.hourly.filter((x): x is number => x != null), above = hrs.filter((x) => x > 100).length, avg = hrs.length ? Math.round(hrs.reduce((a, b) => a + b, 0) / hrs.length) : 0;
+  const stationCount = air.stations.length, recentCount = air.stations.filter((x) => !x.stale).length;
   const set = new Set(ch.map((x) => x.d)), has = (i: number) => set.has(dayKey(i));
   let streak = 0, i0 = has(0) ? 0 : 1; while (has(i0) && streak < 400) { streak++; i0++; }
   const wk = new Set(days.map(dayKey)), wkc = ch.filter((x) => wk.has(x.d)).length;
@@ -72,14 +72,14 @@ function Progress({ air }: { air: AirPayload }) {
           <section className="card c8" aria-labelledby="ha"><h2 id="ha">Today’s needed actions</h2>
             {needed.length ? (<>
               <div className="score" style={{ marginBottom: 6 }}><div className="ring" style={{ '--p': Math.round((dn / needed.length) * 100) }}><span>{dn}/{needed.length}</span></div>
-                <div className="note" style={{ margin: 0 }}>These come from your Daily Plan, and only actions that matter at today’s air quality (US AQI {air.now.us_aqi}) are counted. <Link href="/daily-plan">Open Daily Plan</Link></div></div>
+                <div className="note" style={{ margin: 0 }}>These come from your Daily Plan, based on the latest CPCB NAQI ({air.now.naqi ?? 'unavailable'}). <Link href="/daily-plan">Open Daily Plan</Link></div></div>
               {PERIODS.map((P, pi) => { const it = needed.filter((x) => periodOf(x.hour) === pi); return it.length ? (<div key={P.name}><div className="tgrp">{P.name}</div>
                 {it.map((x) => (<label key={x.id} className={`arow ${done[x.id] ? 'ok' : ''}`}><input className="chk" type="checkbox" checked={!!done[x.id]} onChange={() => toggle(x.id)} /><span className="at">{x.title}</span><span className="am">{fmtHour(x.hour)}</span><span className={`pri ${x.priority}`}>{PRI[x.priority]}</span></label>))}</div>) : null; })}
             </>) : (<div className="score"><div className="ring" style={{ '--p': 100 }}><span><Icon name="check" size={26} /></span></div><div>No extra actions are needed today. Air quality is in a good range, so routine tips are optional. <Link href="/daily-plan">See the Daily Plan</Link></div></div>)}
           </section>
           <section className="card c4"><h2>Exposure indicators</h2>
-            <div className="kpis" style={{ gridTemplateColumns: '1fr 1fr' }}><div className="kpi"><b>{above} of {hrs.length}</b><span>Hours above US AQI 100</span></div><div className="kpi"><b>{avg}</b><span>Average US AQI today</span></div></div>
-            <p className="note">From modelled outdoor data for your location. These describe conditions, not your measured exposure.</p></section>
+            <div className="kpis" style={{ gridTemplateColumns: '1fr 1fr' }}><div className="kpi"><b>{air.now.naqi ?? '—'}</b><span>Current CPCB NAQI</span></div><div className="kpi"><b>{recentCount}/{stationCount}</b><span>Recent CPCB stations</span></div></div>
+            <p className="note">Station readings describe monitoring locations, not your personal exposure. The CPCB feed does not provide hourly forecasts or a personal exposure measurement.</p></section>
           <section className="card c7" aria-labelledby="hd"><h2 id="hd">Needed actions, last 7 days</h2>
             <div className="dbars" role="img" aria-label="Needed and completed actions for the last 7 days">{days.map((i) => { const h = hist[dayKey(i)]; const mx = Math.max(1, ...days.map((j) => hist[dayKey(j)]?.need ?? 0)); return (
               <div className="d" key={i}>{h ? (<><span>{h.done}/{h.need}</span><span className="pr"><i style={{ height: Math.max(3, (h.need / mx) * 70), background: 'var(--line)' }} /><i style={{ height: Math.max(3, (h.done / mx) * 70), background: 'var(--g2)' }} /></span></>) : <><span>–</span><span className="pr"><i style={{ height: 3, background: 'var(--line)' }} /></span></>}<span>{new Date(Date.now() - i * 864e5).toLocaleDateString('en-IN', { weekday: 'short' })}</span></div>); })}</div>

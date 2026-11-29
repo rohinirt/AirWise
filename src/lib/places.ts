@@ -5,6 +5,22 @@ import type { PlaceHit } from './types';
 
 export type PlaceType = 'mall' | 'park' | 'exercise' | 'school' | 'hospital' | 'restaurant' | 'market' | 'temple' | 'transit' | 'office' | 'sight' | 'area' | 'other';
 export interface PlaceResult extends PlaceHit { type: PlaceType }
+export interface PlaceMeta { label: string; kind: 'active' | 'outdoor' | 'mixed'; tip: string }
+export const PLACE_META: Record<PlaceType, PlaceMeta> = {
+  mall: { label: 'Mall', kind: 'mixed', tip: 'Use public transport if practical and avoid waiting beside idling vehicles.' },
+  sight: { label: 'Sightseeing', kind: 'outdoor', tip: 'Take breaks indoors where possible and keep outdoor exertion moderate.' },
+  park: { label: 'Park or promenade', kind: 'active', tip: 'Keep the pace gentle and stay away from busy roads.' },
+  exercise: { label: 'Sports or exercise', kind: 'active', tip: 'Avoid strenuous outdoor effort when the CPCB NAQI is elevated.' },
+  office: { label: 'Office or work', kind: 'mixed', tip: 'Reduce time spent beside heavy traffic and consider shared transport.' },
+  transit: { label: 'Travel hub', kind: 'mixed', tip: 'Wait in indoor areas where possible and minimise roadside waiting.' },
+  restaurant: { label: 'Restaurant', kind: 'mixed', tip: 'Choose indoor seating when outdoor pollution is elevated.' },
+  market: { label: 'Market', kind: 'outdoor', tip: 'Keep the visit efficient and avoid busy traffic corridors.' },
+  school: { label: 'School or college', kind: 'outdoor', tip: 'Keep waiting time outdoors short and avoid idling vehicles.' },
+  hospital: { label: 'Hospital or clinic', kind: 'mixed', tip: 'Do not delay necessary medical visits; minimise avoidable roadside waiting.' },
+  temple: { label: 'Place of worship', kind: 'outdoor', tip: 'Keep outdoor queues short and take breaks indoors.' },
+  area: { label: 'Area', kind: 'outdoor', tip: 'Check the nearest CPCB station reading and keep away from traffic hotspots.' },
+  other: { label: 'Outing', kind: 'outdoor', tip: 'Take breaks indoors where possible and check local conditions.' },
+};
 
 /** Decide what kind of place something is from its OpenStreetMap tags and name. */
 export function classifyPlace(name: string, key = '', value = ''): PlaceType {

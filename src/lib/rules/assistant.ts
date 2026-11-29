@@ -1,28 +1,19 @@
-import { bandFor, fmtHour } from '../aqi';
+import { bandFor } from '../aqi';
 import type { AirPayload } from '../types';
-import { cleanest } from './plan';
-
 export interface AssistantAnswer { answer: string; why: string; basis: string[] }
-
 export const SUGGESTIONS = [
-  'Is it a good time to go for a morning walk?', 'How can I protect my home from pollution?', 'What precautions should my child take today?',
-  'Should I use my scooter or public transport today?', 'Why is the air worse at some hours?', 'How can I improve indoor air quality on a limited budget?',
+  'What does the current CPCB NAQI mean for my day?', 'Is it a good time for a morning walk?',
+  'How can I protect my home from pollution?', 'What precautions should my child take today?',
+  'Should I use my scooter or public transport?', 'Which pollutant is driving the station NAQI?',
 ];
-
-/** Used when no Gemini key is configured, or if the model fails. Same data, simple rules, never invents numbers. */
 export function ruleAnswer(q: string, air: AirPayload): AssistantAnswer {
-  const t = q.toLowerCase(), v = air.now.us_aqi, b = bandFor(v), has = (...k: string[]) => k.some((x) => t.includes(x));
-  const basis = [`Current US AQI ${v} (${b.name}), a model estimate from ${air.source}`, 'Hours after now are forecasts'];
-  if (has('child', 'kid', 'school')) return { answer: v <= 100 ? 'Normal outdoor play is fine. Watch sensitive children for coughing or wheeze.' : v <= 150 ? 'Limit long, strenuous outdoor play. Short, easy play is fine, ideally in a cleaner hour.' : 'Keep strenuous play indoors today. If they must go out, keep it short and away from busy roads.', why: 'Children breathe faster for their body size, so they take in more pollution than adults in the same air.', basis };
-  if (has('walk', 'jog', 'run', 'exercise', 'gym')) {
-    const m = cleanest(air.hourly, Math.max(5, air.nowHour), 9) ?? cleanest(air.hourly, Math.max(16, air.nowHour), 20);
-    return { answer: `${v > 150 ? 'Move exercise indoors.' : v > 100 ? 'Keep it light and avoid busy roads.' : 'Normal outdoor exercise looks reasonable.'} ${m ? `The relatively cleaner forecast hour is around ${fmtHour(m.h)} (US AQI ≈ ${m.v}).` : ''}`.trim(), why: 'Exercise makes you breathe faster and deeper, so you inhale more fine particles.', basis };
-  }
-  if (has('scooter', 'bike', 'metro', 'bus', 'commute', 'car')) return { answer: v > 150 ? 'Prefer the metro or a bus today. If you ride, wear a well-fitted N95/FFP2 and avoid peak hours.' : v > 100 ? 'Public transport or a shared ride is the better choice today.' : 'Either is fine for air quality. Combine errands into one trip.', why: 'Riding in open traffic puts you close to exhaust.', basis };
-  if (has('home', 'indoor', 'purifier', 'budget', 'dust', 'cook')) return { answer: `${v > 100 ? 'Keep windows closed in the worst hours and air the home briefly in a cleaner hour.' : 'Ventilate for 10–15 minutes while outdoor air is relatively better.'} Use the kitchen exhaust, damp-mop instead of sweeping, and add a HEPA purifier or a fan-and-filter box if you can.`, why: 'Cooking smoke, dust and outdoor air coming in are the main indoor sources. Houseplants do not meaningfully clean the air.', basis };
-  if (has('why', 'worse', 'increase', 'higher')) {
-    const vals = air.hourly.filter((x): x is number => x != null), mx = Math.max(...vals), mn = Math.min(...vals);
-    return { answer: `Today the modelled US AQI ranges from ${mn} to ${mx}. Right now it is ${v}.`, why: 'Calm, cool air and rush-hour traffic commonly let pollution build near the ground. I cannot name the sources behind today’s level without station and source data.', basis };
-  }
-  return { answer: `US AQI is ${v}: ${b.name}. ${b.advice}`, why: 'This uses the US AQI scale.', basis };
+  const t = q.toLowerCase(), v = air.now.naqi, b = v == null ? null : bandFor(v);
+  const basis = [`CPCB station: ${air.station.station}`, `Latest station update: ${air.now.time ?? 'timestamp unavailable'}`, v == null ? 'NAQI unavailable because the required pollutant set is incomplete' : `India CPCB NAQI ${v} (${b?.name})`];
+  if (v == null) return { answer: 'The selected CPCB station does not currently report enough pollutants to calculate NAQI. Check the station list for another recent station. I will not treat missing data as good air.', why: 'CPCB NAQI requires multiple pollutant sub-indices, including PM2.5 or PM10.', basis };
+  if (t.includes('child') || t.includes('kid') || t.includes('school')) return { answer: v <= 100 ? 'The current station category is Good or Satisfactory. Follow normal routines, while remaining attentive to symptoms.' : v <= 200 ? 'For children, avoid prolonged strenuous outdoor play and choose quieter routes away from traffic.' : 'Avoid strenuous outdoor play and follow local school or health advisories. Keep outdoor time short where possible.', why: 'Children may be more affected by air pollution, especially during vigorous activity.', basis };
+  if (t.includes('walk') || t.includes('jog') || t.includes('run') || t.includes('exercise')) return { answer: v > 200 ? 'Move strenuous exercise indoors today. If you must go outside, keep it brief and away from busy roads.' : v > 100 ? 'Keep outdoor exercise light and avoid busy roads. The station reading is not a measurement of every street.' : 'The current station category is relatively low. Normal activity is generally reasonable, but check local conditions before heading out.', why: 'Exercise increases breathing rate and the amount of air you inhale.', basis };
+  if (t.includes('scooter') || t.includes('bike') || t.includes('metro') || t.includes('bus') || t.includes('commute') || t.includes('car')) return { answer: v > 200 ? 'Consider metro, bus or carpool instead of a two-wheeler. If you travel, minimise time waiting beside traffic.' : 'Combine errands, avoid unnecessary idling and consider public transport or a shared ride where practical.', why: 'Traffic corridors can have higher pollution than the nearest monitoring station.', basis };
+  if (t.includes('home') || t.includes('indoor') || t.includes('purifier') || t.includes('budget') || t.includes('dust') || t.includes('cook')) return { answer: `${v > 100 ? 'Limit road-facing window opening while outdoor pollution is elevated.' : 'Ventilate briefly to dilute indoor pollutants.'} Use a kitchen exhaust vented outdoors, damp-mop instead of dry sweeping, and reduce incense or mosquito-coil use. Consider a correctly sized HEPA purifier if affordable.`, why: 'Indoor pollution comes from both outdoor infiltration and indoor sources such as cooking and burning.', basis };
+  if (t.includes('pollutant') || t.includes('primary') || t.includes('driving')) return { answer: air.now.primary ? `${air.now.primary} has the highest eligible sub-index at this station and is driving the reported NAQI.` : 'The CPCB station does not have enough pollutant data to identify the primary pollutant.', why: 'The overall NAQI is determined by the highest eligible pollutant sub-index.', basis };
+  return { answer: `The selected CPCB station reports India NAQI ${v}: ${b?.name}. ${b?.advice}`, why: 'This uses CPCB National AQI categories, not the US EPA AQI scale.', basis };
 }
